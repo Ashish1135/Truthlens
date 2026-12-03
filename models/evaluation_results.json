@@ -1,0 +1,1063 @@
+{
+  "generated_at_utc": "2026-12-02T13:46:46+00:00",
+  "smoke_mode": false,
+  "total_runtime_seconds": 599,
+  "environment": {
+    "python": "3.11.9",
+    "scikit_learn": "1.9.1",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "scipy": "1.17.1",
+    "joblib": "1.6.0",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "test_set_audit": {
+    "selection_frozen_at_utc": "2026-12-02T13:44:48.615+00:00",
+    "test_scoring_started_at_utc": "2026-12-02T13:44:51.379+00:00",
+    "statement": "Cross-validation, tuning, deployment checks and model selection used the training split only. Test labels were first read in Step 5, after model_selection.json had been written."
+  },
+  "what_this_measures": [
+    "These metrics measure how well a text classifier separates the Real (Reuters-sourced) and Fake (unreliable-site) articles of the ISOT dataset: i.e. resemblance to those sources' writing and topics.",
+    "They do NOT measure whether a news claim is factually true, and they are not an estimate of accuracy on news from other publishers or periods (see generalization_results.json).",
+    "In TruthLens the ML prediction is one separate output; the Groq analysis and the evidence check are separate outputs and must not be merged into it."
+  ],
+  "input_audit": {
+    "inputs": "cleaned title + body words only (TF-IDF). No length, capitalisation, punctuation, quote-character, date or subject columns.",
+    "tfidf_lowercase": true,
+    "prediction_agreement_percent_when_only_formatting_changes": {
+      "UPPERCASE": 100.0,
+      "lowercase": 100.0,
+      "Title Case Words": 100.0,
+      "punctuation removed": 100.0,
+      "extra spaces/newlines": 100.0
+    },
+    "sample_size": 500,
+    "note": "100% agreement for case and spacing is guaranteed by construction (lowercase TF-IDF). Word choice, however, can still carry source style and topic."
+  },
+  "data": {
+    "dataset": "ISOT Fake News Dataset (True.csv = Real, Fake.csv = Fake)",
+    "cleaning_level": 1,
+    "min_body_chars": 50,
+    "duplicate_policy": {
+      "removed": [
+        "same title+body under both labels",
+        "exact title+body copies",
+        "identical body under both labels",
+        "identical body, different title"
+      ],
+      "kept_but_grouped": "near-duplicates (TF-IDF cosine >= 0.90) share dup_group; split and CV never separate a group",
+      "not_used": "same-opening (first 300 characters) removal"
+    },
+    "excluded_articles_csv": "C:\\Users\\Ashish\\OneDrive\\Desktop\\Truth lens\\truthlens-ai\\data\\excluded_articles.csv",
+    "excluded_by_reason_and_class": {
+      "body duplicate": {
+        "Fake": 9,
+        "Real": 4
+      },
+      "exact duplicate": {
+        "Fake": 5322,
+        "Real": 491
+      },
+      "short body": {
+        "Fake": 857,
+        "Real": 1
+      }
+    },
+    "source_files": {
+      "True.csv": {
+        "path": "C:\\Users\\Ashish\\OneDrive\\Desktop\\Truth lens\\truthlens-ai\\data\\True.csv",
+        "exists": true,
+        "size_mb": 53.58,
+        "rows": 21417,
+        "published_rows_approx": 21417,
+        "sha256": "ba0844414a65dc6ae7402b8eee5306da24b6b56488d6767135af466c7dcb2775"
+      },
+      "Fake.csv": {
+        "path": "C:\\Users\\Ashish\\OneDrive\\Desktop\\Truth lens\\truthlens-ai\\data\\Fake.csv",
+        "exists": true,
+        "size_mb": 62.79,
+        "rows": 23481,
+        "published_rows_approx": 23481,
+        "sha256": "bebf8bcfe95678bf2c732bf413a2ce5f621af0102c82bf08083b2e5d3c693d0c"
+      }
+    },
+    "cleaning_log": [
+      {
+        "step": "loaded",
+        "removed_total": 0,
+        "removed_real": 0,
+        "removed_fake": 0,
+        "remaining": 44898
+      },
+      {
+        "step": "body shorter than 50 chars after cleaning",
+        "removed_total": 858,
+        "removed_real": 1,
+        "removed_fake": 857,
+        "remaining": 44040
+      },
+      {
+        "step": "same article under both labels (exact title+body)",
+        "removed_total": 0,
+        "removed_real": 0,
+        "removed_fake": 0,
+        "remaining": 44040
+      },
+      {
+        "step": "exact duplicates of title+body (kept first copy)",
+        "removed_total": 5813,
+        "removed_real": 491,
+        "removed_fake": 5322,
+        "remaining": 38227
+      },
+      {
+        "step": "identical body under both labels",
+        "removed_total": 0,
+        "removed_real": 0,
+        "removed_fake": 0,
+        "remaining": 38227
+      },
+      {
+        "step": "identical body text, different title (kept first copy)",
+        "removed_total": 13,
+        "removed_real": 4,
+        "removed_fake": 9,
+        "remaining": 38214
+      },
+      {
+        "step": "near-duplicate groups (cosine>=0.9): KEPT, grouped for splitting",
+        "removed_total": 0,
+        "removed_real": 0,
+        "removed_fake": 0,
+        "remaining": 38214,
+        "groups_total": 38009,
+        "groups_with_2plus_articles": 163,
+        "articles_in_such_groups": 368,
+        "groups_spanning_both_labels": 1,
+        "largest_group": 10
+      }
+    ],
+    "prepared_rows": 38214,
+    "train_rows": 30571,
+    "test_rows": 7643,
+    "test_fraction": 0.2,
+    "random_seed": 42,
+    "class_labels": [
+      "Fake",
+      "Real"
+    ],
+    "class_counts_train": {
+      "Real": 16737,
+      "Fake": 13834
+    },
+    "class_counts_test": {
+      "Real": 4184,
+      "Fake": 3459
+    },
+    "exact_overlap_train_test": 0
+  },
+  "preprocessing": {
+    "model_input": "data_utils.build_model_text(title, body) = cleaned title + '. ' + cleaned body",
+    "tfidf_params": {
+      "max_features": 30000,
+      "min_df": 3,
+      "sublinear_tf": true,
+      "stop_words": "english",
+      "lowercase": true,
+      "dtype": "<class 'numpy.float32'>"
+    },
+    "vectorizer_fitted_on": "training split only (inside the Pipeline / each CV fold)",
+    "data_utils_sha256": "54ff0be1c6cfc466322846e3d10011ede7f9ea0783cef980709eae64569f9781",
+    "columns_not_used_as_features": [
+      "subject",
+      "date"
+    ]
+  },
+  "cross_validation": {
+    "folds": 5,
+    "scoring": "macro F1",
+    "stratified": true,
+    "shuffle_seed": 42,
+    "data": "training split only",
+    "models": {
+      "Logistic Regression": {
+        "configs": [
+          {
+            "params": {
+              "C": 1.0
+            },
+            "macro_f1_mean": 0.9790450400607525,
+            "macro_f1_std": 0.0011859063424715702,
+            "accuracy_mean": 0.9792613710982208,
+            "log_loss_mean": 0.10820184642914854,
+            "fit_seconds_mean": 1.4177401065826416,
+            "macro_f1_per_fold": [
+              0.979342001178256,
+              0.9804968801041966,
+              0.9781873448069184,
+              0.9796711199683255,
+              0.9775278542460665
+            ]
+          },
+          {
+            "params": {
+              "C": 5.0
+            },
+            "macro_f1_mean": 0.9845706958195729,
+            "macro_f1_std": 0.0019447944644268257,
+            "accuracy_mean": 0.9847240078198073,
+            "log_loss_mean": 0.06308346544231197,
+            "fit_seconds_mean": 1.7002840042114258,
+            "macro_f1_per_fold": [
+              0.9852973707322985,
+              0.9854649507323554,
+              0.9823226398307918,
+              0.986951957430567,
+              0.9828165603718517
+            ]
+          },
+          {
+            "params": {
+              "C": 25.0
+            },
+            "macro_f1_mean": 0.9858611829458358,
+            "macro_f1_std": 0.0016101211885450703,
+            "accuracy_mean": 0.9859997362727422,
+            "log_loss_mean": 0.045532361498101304,
+            "fit_seconds_mean": 1.9904933452606202,
+            "macro_f1_per_fold": [
+              0.9869510636655638,
+              0.9852983368045436,
+              0.9838111203347126,
+              0.9879460943517612,
+              0.9852992995725973
+            ]
+          }
+        ],
+        "best_index": 2,
+        "best_params": {
+          "C": 25.0
+        },
+        "best": {
+          "params": {
+            "C": 25.0
+          },
+          "macro_f1_mean": 0.9858611829458358,
+          "macro_f1_std": 0.0016101211885450703,
+          "accuracy_mean": 0.9859997362727422,
+          "log_loss_mean": 0.045532361498101304,
+          "fit_seconds_mean": 1.9904933452606202,
+          "macro_f1_per_fold": [
+            0.9869510636655638,
+            0.9852983368045436,
+            0.9838111203347126,
+            0.9879460943517612,
+            0.9852992995725973
+          ]
+        }
+      },
+      "Multinomial Naive Bayes": {
+        "configs": [
+          {
+            "params": {
+              "alpha": 0.05
+            },
+            "macro_f1_mean": 0.936348779715409,
+            "macro_f1_std": 0.00406562061593087,
+            "accuracy_mean": 0.9368355296785443,
+            "log_loss_mean": 0.17486848864534646,
+            "fit_seconds_mean": 0.1800516128540039,
+            "macro_f1_per_fold": [
+              0.9337589800864159,
+              0.9390591218487829,
+              0.930773150157574,
+              0.9373302655360638,
+              0.9408223809482084
+            ]
+          },
+          {
+            "params": {
+              "alpha": 0.2
+            },
+            "macro_f1_mean": 0.9349282338774743,
+            "macro_f1_std": 0.003727129643193691,
+            "accuracy_mean": 0.9354616818470323,
+            "log_loss_mean": 0.17389414949307952,
+            "fit_seconds_mean": 0.17693123817443848,
+            "macro_f1_per_fold": [
+              0.9317421947809879,
+              0.9377207040799695,
+              0.9303983379171392,
+              0.93581246257165,
+              0.9389674700376245
+            ]
+          },
+          {
+            "params": {
+              "alpha": 1.0
+            },
+            "macro_f1_mean": 0.9333201536237091,
+            "macro_f1_std": 0.004423360558046047,
+            "accuracy_mean": 0.9340224478436554,
+            "log_loss_mean": 0.17457474497080203,
+            "fit_seconds_mean": 0.17940158843994142,
+            "macro_f1_per_fold": [
+              0.9304050481602786,
+              0.9372267931346,
+              0.927755186967143,
+              0.9330497420891399,
+              0.9381639977673839
+            ]
+          }
+        ],
+        "best_index": 0,
+        "best_params": {
+          "alpha": 0.05
+        },
+        "best": {
+          "params": {
+            "alpha": 0.05
+          },
+          "macro_f1_mean": 0.936348779715409,
+          "macro_f1_std": 0.00406562061593087,
+          "accuracy_mean": 0.9368355296785443,
+          "log_loss_mean": 0.17486848864534646,
+          "fit_seconds_mean": 0.1800516128540039,
+          "macro_f1_per_fold": [
+            0.9337589800864159,
+            0.9390591218487829,
+            0.930773150157574,
+            0.9373302655360638,
+            0.9408223809482084
+          ]
+        }
+      },
+      "Linear SVM": {
+        "configs": [
+          {
+            "params": {
+              "C": 0.1
+            },
+            "macro_f1_mean": 0.9821544920832149,
+            "macro_f1_std": 0.0012795715313474538,
+            "accuracy_mean": 0.9823361688025631,
+            "log_loss_mean": null,
+            "fit_seconds_mean": 0.5058819770812988,
+            "macro_f1_per_fold": [
+              0.9824861096097719,
+              0.9834730456565628,
+              0.9811630542944969,
+              0.983148142024097,
+              0.9805021088311459
+            ]
+          },
+          {
+            "params": {
+              "C": 0.5
+            },
+            "macro_f1_mean": 0.986356749734383,
+            "macro_f1_std": 0.0012853830703757041,
+            "accuracy_mean": 0.9864904134071877,
+            "log_loss_mean": null,
+            "fit_seconds_mean": 0.6066281795501709,
+            "macro_f1_per_fold": [
+              0.9871175003090339,
+              0.9866207108469706,
+              0.9851307009923567,
+              0.9879468741728402,
+              0.9849679623507132
+            ]
+          },
+          {
+            "params": {
+              "C": 2.0
+            },
+            "macro_f1_mean": 0.9867214451352362,
+            "macro_f1_std": 0.0010488058904098586,
+            "accuracy_mean": 0.9868502433057811,
+            "log_loss_mean": null,
+            "fit_seconds_mean": 0.8847648620605468,
+            "macro_f1_per_fold": [
+              0.9877765458035066,
+              0.9861274396831463,
+              0.9859600052097839,
+              0.9879460943517612,
+              0.9857971406279831
+            ]
+          }
+        ],
+        "best_index": 2,
+        "best_params": {
+          "C": 2.0
+        },
+        "best": {
+          "params": {
+            "C": 2.0
+          },
+          "macro_f1_mean": 0.9867214451352362,
+          "macro_f1_std": 0.0010488058904098586,
+          "accuracy_mean": 0.9868502433057811,
+          "log_loss_mean": null,
+          "fit_seconds_mean": 0.8847648620605468,
+          "macro_f1_per_fold": [
+            0.9877765458035066,
+            0.9861274396831463,
+            0.9859600052097839,
+            0.9879460943517612,
+            0.9857971406279831
+          ]
+        }
+      },
+      "Random Forest": {
+        "configs": [
+          {
+            "params": {},
+            "macro_f1_mean": 0.9647570032088092,
+            "macro_f1_std": 0.002356608422963298,
+            "accuracy_mean": 0.96513034037667,
+            "log_loss_mean": 0.26073992789562067,
+            "fit_seconds_mean": 14.662728786468506,
+            "macro_f1_per_fold": [
+              0.9666222541007752,
+              0.9672744259375502,
+              0.9631510625033463,
+              0.9650954353151204,
+              0.9616418381872542
+            ]
+          }
+        ],
+        "best_index": 0,
+        "best_params": {},
+        "best": {
+          "params": {},
+          "macro_f1_mean": 0.9647570032088092,
+          "macro_f1_std": 0.002356608422963298,
+          "accuracy_mean": 0.96513034037667,
+          "log_loss_mean": 0.26073992789562067,
+          "fit_seconds_mean": 14.662728786468506,
+          "macro_f1_per_fold": [
+            0.9666222541007752,
+            0.9672744259375502,
+            0.9631510625033463,
+            0.9650954353151204,
+            0.9616418381872542
+          ]
+        }
+      }
+    }
+  },
+  "deployment_checks": {
+    "Logistic Regression": {
+      "file_size_mb_compressed": 0.572,
+      "pickle_size_mb_uncompressed": 1.239,
+      "peak_load_memory_mb": 16.9,
+      "latency_ms_per_article": 7.2,
+      "supports_predict_proba": true,
+      "full_train_fit_seconds": 27.1
+    },
+    "Multinomial Naive Bayes": {
+      "file_size_mb_compressed": 1.072,
+      "pickle_size_mb_uncompressed": 1.959,
+      "peak_load_memory_mb": 18.6,
+      "latency_ms_per_article": 9.1,
+      "supports_predict_proba": true,
+      "full_train_fit_seconds": 23.7
+    },
+    "Linear SVM": {
+      "file_size_mb_compressed": 0.572,
+      "pickle_size_mb_uncompressed": 1.239,
+      "peak_load_memory_mb": 16.9,
+      "latency_ms_per_article": 4.1,
+      "supports_predict_proba": false,
+      "full_train_fit_seconds": 26.1
+    },
+    "Random Forest": {
+      "file_size_mb_compressed": 8.32,
+      "pickle_size_mb_uncompressed": 28.853,
+      "peak_load_memory_mb": 45.2,
+      "latency_ms_per_article": 47.4,
+      "supports_predict_proba": true,
+      "full_train_fit_seconds": 36.4
+    }
+  },
+  "selection": {
+    "selected_model": "Logistic Regression",
+    "best_params": {
+      "C": 25.0
+    },
+    "frozen_before_test_evaluation": true,
+    "frozen_at_utc": "2026-12-02T13:44:48.615+00:00",
+    "rule": [
+      "1. Compare models by mean 5-fold CV macro-F1 (training set only).",
+      "2. Deployment gates: peak load memory <= 200 MB and <= 500 ms per article.",
+      "3. Among models passing the gates, keep those within 0.005 macro-F1 of the best.",
+      "4. Among those, prefer a model that outputs class probabilities (the app shows a prediction score), then the lowest CV log-loss, then the smallest memory."
+    ],
+    "gate_fallback_used": false,
+    "chosen": "Logistic Regression",
+    "per_model": {
+      "Logistic Regression": {
+        "cv_macro_f1": 0.9858611829458358,
+        "passes_gates": true,
+        "outcome": "SELECTED"
+      },
+      "Multinomial Naive Bayes": {
+        "cv_macro_f1": 0.936348779715409,
+        "passes_gates": true,
+        "outcome": "not selected: CV macro-F1 0.9363 is more than 0.005 below the best eligible (0.9867)"
+      },
+      "Linear SVM": {
+        "cv_macro_f1": 0.9867214451352362,
+        "passes_gates": true,
+        "outcome": "within tolerance of the best but ranked #2 on probability support / log-loss / memory"
+      },
+      "Random Forest": {
+        "cv_macro_f1": 0.9647570032088092,
+        "passes_gates": true,
+        "outcome": "not selected: CV macro-F1 0.9648 is more than 0.005 below the best eligible (0.9867)"
+      }
+    }
+  },
+  "test_evaluation": {
+    "Logistic Regression": {
+      "n_samples": 7643,
+      "accuracy": 0.9878320031401282,
+      "macro_precision": 0.9880957801722974,
+      "macro_recall": 0.9873583308873075,
+      "macro_f1": 0.9877124168363429,
+      "weighted_f1": 0.9878274036669056,
+      "per_class": {
+        "Fake": {
+          "precision": 0.99067055393586,
+          "recall": 0.9823648453310205,
+          "f1": 0.9865002177384236,
+          "support": 3459
+        },
+        "Real": {
+          "precision": 0.9855210064087349,
+          "recall": 0.9923518164435946,
+          "f1": 0.9889246159342623,
+          "support": 4184
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Fake",
+          "Real"
+        ],
+        "matrix": [
+          [
+            3398,
+            61
+          ],
+          [
+            32,
+            4152
+          ]
+        ],
+        "note": "rows = true class, columns = predicted class"
+      },
+      "classification_report": {
+        "Fake": {
+          "precision": 0.99067055393586,
+          "recall": 0.9823648453310205,
+          "f1-score": 0.9865002177384236,
+          "support": 3459.0
+        },
+        "Real": {
+          "precision": 0.9855210064087349,
+          "recall": 0.9923518164435946,
+          "f1-score": 0.9889246159342623,
+          "support": 4184.0
+        },
+        "accuracy": 0.9878320031401282,
+        "macro avg": {
+          "precision": 0.9880957801722974,
+          "recall": 0.9873583308873075,
+          "f1-score": 0.9877124168363429,
+          "support": 7643.0
+        },
+        "weighted avg": {
+          "precision": 0.9878515421795482,
+          "recall": 0.9878320031401282,
+          "f1-score": 0.9878274036669056,
+          "support": 7643.0
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n        Fake     0.9907    0.9824    0.9865      3459\n        Real     0.9855    0.9924    0.9889      4184\n\n    accuracy                         0.9878      7643\n   macro avg     0.9881    0.9874    0.9877      7643\nweighted avg     0.9879    0.9878    0.9878      7643\n",
+      "log_loss": 0.03854262389679766,
+      "training_set_accuracy_overfit_check_only": 0.9999018677831932,
+      "training_set_macro_f1_overfit_check_only": 0.9999009754679233,
+      "cv_macro_f1_mean": 0.9858611829458358,
+      "best_params": {
+        "C": 25.0
+      },
+      "full_train_fit_seconds": 27.1,
+      "top_features": {
+        "Fake": [
+          "video",
+          "read",
+          "gop",
+          "just",
+          "breaking",
+          "watch",
+          "mr",
+          "sen",
+          "obama",
+          "america",
+          "rep",
+          "hillary",
+          "reportedly",
+          "breitbart",
+          "isn",
+          "entire",
+          "daily",
+          "like",
+          "didn",
+          "press"
+        ],
+        "Real": [
+          "said",
+          "wednesday",
+          "tuesday",
+          "thursday",
+          "friday",
+          "nov",
+          "republican",
+          "barack",
+          "monday",
+          "factbox",
+          "democratic",
+          "presidential",
+          "comment",
+          "spokesman",
+          "rival",
+          "representatives",
+          "reporters",
+          "ly",
+          "saying",
+          "told"
+        ]
+      },
+      "confusion_matrix_png": "models/confusion_matrices/logistic_regression.png"
+    },
+    "Multinomial Naive Bayes": {
+      "n_samples": 7643,
+      "accuracy": 0.9369357582101269,
+      "macro_precision": 0.936095687010198,
+      "macro_recall": 0.9367639120823722,
+      "macro_f1": 0.9364129924467336,
+      "weighted_f1": 0.9369598974661567,
+      "per_class": {
+        "Fake": {
+          "precision": 0.9263821254654827,
+          "recall": 0.9349522983521249,
+          "f1": 0.9306474820143885,
+          "support": 3459
+        },
+        "Real": {
+          "precision": 0.9458092485549133,
+          "recall": 0.9385755258126195,
+          "f1": 0.9421785028790787,
+          "support": 4184
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Fake",
+          "Real"
+        ],
+        "matrix": [
+          [
+            3234,
+            225
+          ],
+          [
+            257,
+            3927
+          ]
+        ],
+        "note": "rows = true class, columns = predicted class"
+      },
+      "classification_report": {
+        "Fake": {
+          "precision": 0.9263821254654827,
+          "recall": 0.9349522983521249,
+          "f1-score": 0.9306474820143885,
+          "support": 3459.0
+        },
+        "Real": {
+          "precision": 0.9458092485549133,
+          "recall": 0.9385755258126195,
+          "f1-score": 0.9421785028790787,
+          "support": 4184.0
+        },
+        "accuracy": 0.9369357582101269,
+        "macro avg": {
+          "precision": 0.936095687010198,
+          "recall": 0.9367639120823722,
+          "f1-score": 0.9364129924467336,
+          "support": 7643.0
+        },
+        "weighted avg": {
+          "precision": 0.9370170964201049,
+          "recall": 0.9369357582101269,
+          "f1-score": 0.9369598974661567,
+          "support": 7643.0
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n        Fake     0.9264    0.9350    0.9306      3459\n        Real     0.9458    0.9386    0.9422      4184\n\n    accuracy                         0.9369      7643\n   macro avg     0.9361    0.9368    0.9364      7643\nweighted avg     0.9370    0.9369    0.9370      7643\n",
+      "log_loss": 0.16992590371925584,
+      "training_set_accuracy_overfit_check_only": 0.9481207680481502,
+      "training_set_macro_f1_overfit_check_only": 0.947716258316176,
+      "cv_macro_f1_mean": 0.936348779715409,
+      "best_params": {
+        "alpha": 0.05
+      },
+      "full_train_fit_seconds": 23.7,
+      "top_features": {
+        "Fake": [
+          "js",
+          "2017the",
+          "fjs",
+          "acr",
+          "hilariously",
+          "filessupport",
+          "2017trump",
+          "2016the",
+          "2016featured",
+          "cking",
+          "henningsen",
+          "cdata",
+          "whined",
+          "2017featured",
+          "wfb",
+          "2017this",
+          "nyp",
+          "clueless",
+          "hilarious",
+          "ck"
+        ],
+        "Real": [
+          "rakhine",
+          "rohingya",
+          "puigdemont",
+          "factbox",
+          "rajoy",
+          "zuma",
+          "fdp",
+          "mnangagwa",
+          "xinhua",
+          "suu",
+          "kyi",
+          "gulen",
+          "catalan",
+          "barnier",
+          "carles",
+          "hariri",
+          "odinga",
+          "tmsnrt",
+          "aung",
+          "myanmar"
+        ]
+      },
+      "confusion_matrix_png": "models/confusion_matrices/multinomial_naive_bayes.png"
+    },
+    "Linear SVM": {
+      "n_samples": 7643,
+      "accuracy": 0.9891403898992542,
+      "macro_precision": 0.9893084495244103,
+      "macro_recall": 0.9887787877883338,
+      "macro_f1": 0.9890359367671022,
+      "weighted_f1": 0.9891374495295824,
+      "per_class": {
+        "Fake": {
+          "precision": 0.9909831297265852,
+          "recall": 0.9849667533969355,
+          "f1": 0.9879657822241554,
+          "support": 3459
+        },
+        "Real": {
+          "precision": 0.9876337693222355,
+          "recall": 0.9925908221797323,
+          "f1": 0.9901060913100489,
+          "support": 4184
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Fake",
+          "Real"
+        ],
+        "matrix": [
+          [
+            3407,
+            52
+          ],
+          [
+            31,
+            4153
+          ]
+        ],
+        "note": "rows = true class, columns = predicted class"
+      },
+      "classification_report": {
+        "Fake": {
+          "precision": 0.9909831297265852,
+          "recall": 0.9849667533969355,
+          "f1-score": 0.9879657822241554,
+          "support": 3459.0
+        },
+        "Real": {
+          "precision": 0.9876337693222355,
+          "recall": 0.9925908221797323,
+          "f1-score": 0.9901060913100489,
+          "support": 4184.0
+        },
+        "accuracy": 0.9891403898992542,
+        "macro avg": {
+          "precision": 0.9893084495244103,
+          "recall": 0.9887787877883338,
+          "f1-score": 0.9890359367671022,
+          "support": 7643.0
+        },
+        "weighted avg": {
+          "precision": 0.9891495926427438,
+          "recall": 0.9891403898992542,
+          "f1-score": 0.9891374495295824,
+          "support": 7643.0
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n        Fake     0.9910    0.9850    0.9880      3459\n        Real     0.9876    0.9926    0.9901      4184\n\n    accuracy                         0.9891      7643\n   macro avg     0.9893    0.9888    0.9890      7643\nweighted avg     0.9891    0.9891    0.9891      7643\n",
+      "training_set_accuracy_overfit_check_only": 0.9999018677831932,
+      "training_set_macro_f1_overfit_check_only": 0.9999009754679233,
+      "cv_macro_f1_mean": 0.9867214451352362,
+      "best_params": {
+        "C": 2.0
+      },
+      "full_train_fit_seconds": 26.1,
+      "top_features": {
+        "Fake": [
+          "video",
+          "read",
+          "gop",
+          "breaking",
+          "just",
+          "watch",
+          "sen",
+          "mr",
+          "obama",
+          "rep",
+          "america",
+          "hillary",
+          "reportedly",
+          "breitbart",
+          "nyp",
+          "entire",
+          "isn",
+          "daily",
+          "gov",
+          "wfb"
+        ],
+        "Real": [
+          "said",
+          "wednesday",
+          "tuesday",
+          "thursday",
+          "barack",
+          "nov",
+          "friday",
+          "republican",
+          "factbox",
+          "monday",
+          "democratic",
+          "presidential",
+          "comment",
+          "ly",
+          "rival",
+          "sunday",
+          "representatives",
+          "spokesman",
+          "rs",
+          "donald"
+        ]
+      },
+      "confusion_matrix_png": "models/confusion_matrices/linear_svm.png"
+    },
+    "Random Forest": {
+      "n_samples": 7643,
+      "accuracy": 0.9661127829386367,
+      "macro_precision": 0.9668968645473053,
+      "macro_recall": 0.9647906685637877,
+      "macro_f1": 0.9657316863176495,
+      "weighted_f1": 0.9660744841467012,
+      "per_class": {
+        "Fake": {
+          "precision": 0.9736530491415039,
+          "recall": 0.9508528476438277,
+          "f1": 0.9621178879625567,
+          "support": 3459
+        },
+        "Real": {
+          "precision": 0.9601406799531067,
+          "recall": 0.9787284894837476,
+          "f1": 0.9693454846727423,
+          "support": 4184
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Fake",
+          "Real"
+        ],
+        "matrix": [
+          [
+            3289,
+            170
+          ],
+          [
+            89,
+            4095
+          ]
+        ],
+        "note": "rows = true class, columns = predicted class"
+      },
+      "classification_report": {
+        "Fake": {
+          "precision": 0.9736530491415039,
+          "recall": 0.9508528476438277,
+          "f1-score": 0.9621178879625567,
+          "support": 3459.0
+        },
+        "Real": {
+          "precision": 0.9601406799531067,
+          "recall": 0.9787284894837476,
+          "f1-score": 0.9693454846727423,
+          "support": 4184.0
+        },
+        "accuracy": 0.9661127829386367,
+        "macro avg": {
+          "precision": 0.9668968645473053,
+          "recall": 0.9647906685637877,
+          "f1-score": 0.9657316863176495,
+          "support": 7643.0
+        },
+        "weighted avg": {
+          "precision": 0.9662559861185739,
+          "recall": 0.9661127829386367,
+          "f1-score": 0.9660744841467012,
+          "support": 7643.0
+        }
+      },
+      "classification_report_text": "              precision    recall  f1-score   support\n\n        Fake     0.9737    0.9509    0.9621      3459\n        Real     0.9601    0.9787    0.9693      4184\n\n    accuracy                         0.9661      7643\n   macro avg     0.9669    0.9648    0.9657      7643\nweighted avg     0.9663    0.9661    0.9661      7643\n",
+      "log_loss": 0.2555932258159461,
+      "training_set_accuracy_overfit_check_only": 0.9954532072879526,
+      "training_set_macro_f1_overfit_check_only": 0.995410529862081,
+      "cv_macro_f1_mean": 0.9647570032088092,
+      "best_params": {},
+      "full_train_fit_seconds": 36.4,
+      "top_features": {
+        "most_important_overall (no class direction)": [
+          "said",
+          "video",
+          "just",
+          "like",
+          "watch",
+          "didn",
+          "thursday",
+          "gop",
+          "know",
+          "minister",
+          "fact",
+          "tuesday",
+          "wednesday",
+          "hillary",
+          "prime",
+          "america",
+          "read",
+          "isn",
+          "friday",
+          "right"
+        ]
+      },
+      "confusion_matrix_png": "models/confusion_matrices/random_forest.png"
+    }
+  },
+  "train_test_overlap_audit_from_diagnose_leakage": {
+    "train_rows": 30571,
+    "test_rows": 7643,
+    "exact_cleaned_text_overlap": 0,
+    "same_opening_overlap": 40,
+    "same_title_overlap": 25,
+    "fuzzy": {
+      "thresholds": [
+        {
+          "nearest training article is at least": "0.95 similar",
+          "test articles": 0,
+          "% of test set": 0.0
+        },
+        {
+          "nearest training article is at least": "0.90 similar",
+          "test articles": 1,
+          "% of test set": 0.01
+        },
+        {
+          "nearest training article is at least": "0.80 similar",
+          "test articles": 99,
+          "% of test set": 1.3
+        },
+        {
+          "nearest training article is at least": "0.70 similar",
+          "test articles": 234,
+          "% of test set": 3.06
+        },
+        {
+          "nearest training article is at least": "0.60 similar",
+          "test articles": 531,
+          "% of test set": 6.95
+        },
+        {
+          "nearest training article is at least": "0.50 similar",
+          "test articles": 1179,
+          "% of test set": 15.43
+        }
+      ],
+      "label_agreement_by_similarity": [
+        {
+          "similarity to nearest train article": "0.0 - 0.3",
+          "test articles": 3771,
+          "nearest neighbour has SAME label (%)": 72.5
+        },
+        {
+          "similarity to nearest train article": "0.3 - 0.5",
+          "test articles": 2693,
+          "nearest neighbour has SAME label (%)": 86.8
+        },
+        {
+          "similarity to nearest train article": "0.5 - 0.7",
+          "test articles": 945,
+          "nearest neighbour has SAME label (%)": 96.7
+        },
+        {
+          "similarity to nearest train article": "0.7 - 0.9",
+          "test articles": 233,
+          "nearest neighbour has SAME label (%)": 98.3
+        },
+        {
+          "similarity to nearest train article": "0.9 - 1.0",
+          "test articles": 1,
+          "nearest neighbour has SAME label (%)": 100.0
+        }
+      ],
+      "one_nn_label_agreement_pct": 81.33,
+      "max_similarity": 0.9006,
+      "median_similarity": 0.3032
+    }
+  },
+  "notes": [
+    "Test metrics were computed once, after the selection was frozen.",
+    "Prediction confidence is NOT accuracy; accuracy here is measured on the held-out test set only.",
+    "Models learn the style/topic of these specific sources; they do not verify facts.",
+    "Pickles require the same scikit-learn version at serving time (see environment)."
+  ]
+}

@@ -1,0 +1,371 @@
+{
+  "selected_model": "Logistic Regression",
+  "params": {
+    "C": 25.0
+  },
+  "smoke_mode": false,
+  "source_files": {
+    "True.csv": {
+      "path": "C:\\Users\\Ashish\\OneDrive\\Desktop\\Truth lens\\truthlens-ai\\data\\True.csv",
+      "exists": true,
+      "size_mb": 53.58,
+      "rows": 21417,
+      "published_rows_approx": 21417,
+      "sha256": "ba0844414a65dc6ae7402b8eee5306da24b6b56488d6767135af466c7dcb2775"
+    },
+    "Fake.csv": {
+      "path": "C:\\Users\\Ashish\\OneDrive\\Desktop\\Truth lens\\truthlens-ai\\data\\Fake.csv",
+      "exists": true,
+      "size_mb": 62.79,
+      "rows": 23481,
+      "published_rows_approx": 23481,
+      "sha256": "bebf8bcfe95678bf2c732bf413a2ce5f621af0102c82bf08083b2e5d3c693d0c"
+    }
+  },
+  "note": "Separate from the primary test set. Re-trains the selected configuration on shifted splits; subject/date used only to build splits.",
+  "time_aware": {
+    "n_train": 30496,
+    "n_test": 7706,
+    "accuracy": 0.9926031663638724,
+    "macro_f1": 0.9822353831749009,
+    "per_class": {
+      "Fake": {
+        "precision": 0.9586507072905331,
+        "recall": 0.9788888888888889,
+        "f1": 0.9686641011544805,
+        "support": 900
+      },
+      "Real": {
+        "precision": 0.997200530425814,
+        "recall": 0.9944166911548633,
+        "f1": 0.9958066651953211,
+        "support": 6806
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Fake",
+        "Real"
+      ],
+      "matrix": [
+        [
+          881,
+          19
+        ],
+        [
+          38,
+          6768
+        ]
+      ],
+      "note": "rows = true class, columns = predicted class"
+    },
+    "seconds": 29.2,
+    "split_mode": "single global cutoff",
+    "test_articles_dropped_for_group_overlap": 11,
+    "cutoff_date": "2017-10-18"
+  },
+  "section_held_out": {
+    "hold out Fake / Government News": {
+      "n_train": 30164,
+      "n_test": 4689,
+      "accuracy": 0.9842183834506292,
+      "macro_f1": 0.9585105772403997,
+      "per_class": {
+        "Fake": {
+          "precision": 0.9371196754563894,
+          "recall": 0.9148514851485149,
+          "f1": 0.9258517034068137,
+          "support": 505
+        },
+        "Real": {
+          "precision": 0.9897521448999047,
+          "recall": 0.9925908221797323,
+          "f1": 0.9911694510739857,
+          "support": 4184
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Fake",
+          "Real"
+        ],
+        "matrix": [
+          [
+            462,
+            43
+          ],
+          [
+            31,
+            4153
+          ]
+        ],
+        "note": "rows = true class, columns = predicted class"
+      },
+      "seconds": 26.2,
+      "held_out_class": "Fake",
+      "held_out_subject": "Government News",
+      "test_articles_dropped_for_group_overlap": 3,
+      "held_out_class_recall": 0.9148514851485149,
+      "other_class_recall": 0.9925908221797323
+    },
+    "hold out Fake / News": {
+      "n_train": 23370,
+      "n_test": 13233,
+      "accuracy": 0.9696969696969697,
+      "macro_f1": 0.9657345049316687,
+      "per_class": {
+        "Fake": {
+          "precision": 0.9979272224781207,
+          "recall": 0.9576748812023428,
+          "f1": 0.9773867929848306,
+          "support": 9049
+        },
+        "Real": {
+          "precision": 0.9158056715761705,
+          "recall": 0.995697896749522,
+          "f1": 0.9540822168785068,
+          "support": 4184
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Fake",
+          "Real"
+        ],
+        "matrix": [
+          [
+            8666,
+            383
+          ],
+          [
+            18,
+            4166
+          ]
+        ],
+        "note": "rows = true class, columns = predicted class"
+      },
+      "seconds": 26.5,
+      "held_out_class": "Fake",
+      "held_out_subject": "News",
+      "test_articles_dropped_for_group_overlap": 0,
+      "held_out_class_recall": 0.9576748812023428,
+      "other_class_recall": 0.995697896749522
+    },
+    "hold out Fake / US_News": {
+      "n_train": 29953,
+      "n_test": 4967,
+      "accuracy": 0.9844976847191463,
+      "macro_f1": 0.9705537225047187,
+      "per_class": {
+        "Fake": {
+          "precision": 0.9608355091383812,
+          "recall": 0.9399744572158365,
+          "f1": 0.9502905100064558,
+          "support": 783
+        },
+        "Real": {
+          "precision": 0.988812187574387,
+          "recall": 0.9928298279158699,
+          "f1": 0.9908169350029815,
+          "support": 4184
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Fake",
+          "Real"
+        ],
+        "matrix": [
+          [
+            736,
+            47
+          ],
+          [
+            30,
+            4154
+          ]
+        ],
+        "note": "rows = true class, columns = predicted class"
+      },
+      "seconds": 28.0,
+      "held_out_class": "Fake",
+      "held_out_subject": "US_News",
+      "test_articles_dropped_for_group_overlap": 0,
+      "held_out_class_recall": 0.9399744572158365,
+      "other_class_recall": 0.9928298279158699
+    },
+    "hold out Fake / left-news": {
+      "n_train": 30028,
+      "n_test": 4854,
+      "accuracy": 0.9907292954264524,
+      "macro_f1": 0.9806533161587192,
+      "per_class": {
+        "Fake": {
+          "precision": 0.9588839941262849,
+          "recall": 0.9746268656716418,
+          "f1": 0.9666913397483345,
+          "support": 670
+        },
+        "Real": {
+          "precision": 0.9959261921878745,
+          "recall": 0.9933078393881453,
+          "f1": 0.9946152925691037,
+          "support": 4184
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Fake",
+          "Real"
+        ],
+        "matrix": [
+          [
+            653,
+            17
+          ],
+          [
+            28,
+            4156
+          ]
+        ],
+        "note": "rows = true class, columns = predicted class"
+      },
+      "seconds": 26.7,
+      "held_out_class": "Fake",
+      "held_out_subject": "left-news",
+      "test_articles_dropped_for_group_overlap": 2,
+      "held_out_class_recall": 0.9746268656716418,
+      "other_class_recall": 0.9933078393881453
+    },
+    "hold out Fake / politics": {
+      "n_train": 25506,
+      "n_test": 10459,
+      "accuracy": 0.9491347165120948,
+      "macro_f1": 0.9479267186353683,
+      "per_class": {
+        "Fake": {
+          "precision": 0.997057296174485,
+          "recall": 0.9179282868525896,
+          "f1": 0.9558579488881513,
+          "support": 6275
+        },
+        "Real": {
+          "precision": 0.8900042716787697,
+          "recall": 0.9959369024856597,
+          "f1": 0.9399954883825852,
+          "support": 4184
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Fake",
+          "Real"
+        ],
+        "matrix": [
+          [
+            5760,
+            515
+          ],
+          [
+            17,
+            4167
+          ]
+        ],
+        "note": "rows = true class, columns = predicted class"
+      },
+      "seconds": 26.2,
+      "held_out_class": "Fake",
+      "held_out_subject": "politics",
+      "test_articles_dropped_for_group_overlap": 6,
+      "held_out_class_recall": 0.9179282868525896,
+      "other_class_recall": 0.9959369024856597
+    },
+    "hold out Real / politicsNews": {
+      "n_train": 21615,
+      "n_test": 14668,
+      "accuracy": 0.4890919007362967,
+      "macro_f1": 0.4888809345720864,
+      "per_class": {
+        "Fake": {
+          "precision": 0.31509485839978,
+          "recall": 0.9939288811795317,
+          "f1": 0.47849686847599165,
+          "support": 3459
+        },
+        "Real": {
+          "precision": 0.9944104338568006,
+          "recall": 0.3333035953251851,
+          "f1": 0.4992650006681812,
+          "support": 11209
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Fake",
+          "Real"
+        ],
+        "matrix": [
+          [
+            3438,
+            21
+          ],
+          [
+            7473,
+            3736
+          ]
+        ],
+        "note": "rows = true class, columns = predicted class"
+      },
+      "seconds": 27.1,
+      "held_out_class": "Real",
+      "held_out_subject": "politicsNews",
+      "test_articles_dropped_for_group_overlap": 3,
+      "held_out_class_recall": 0.3333035953251851,
+      "other_class_recall": 0.9939288811795317
+    },
+    "hold out Real / worldnews": {
+      "n_train": 22790,
+      "n_test": 13166,
+      "accuracy": 0.9345283305483822,
+      "macro_f1": 0.9207484769082668,
+      "per_class": {
+        "Fake": {
+          "precision": 0.8079203225041499,
+          "recall": 0.9849667533969355,
+          "f1": 0.8877019280875456,
+          "support": 3459
+        },
+        "Real": {
+          "precision": 0.9941892948932841,
+          "recall": 0.9165550633563407,
+          "f1": 0.953795025728988,
+          "support": 9707
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Fake",
+          "Real"
+        ],
+        "matrix": [
+          [
+            3407,
+            52
+          ],
+          [
+            810,
+            8897
+          ]
+        ],
+        "note": "rows = true class, columns = predicted class"
+      },
+      "seconds": 676.4,
+      "held_out_class": "Real",
+      "held_out_subject": "worldnews",
+      "test_articles_dropped_for_group_overlap": 2,
+      "held_out_class_recall": 0.9165550633563407,
+      "other_class_recall": 0.9849667533969355
+    }
+  },
+  "primary_test_macro_f1_for_comparison": 0.9877124168363429
+}

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TruthLens AI — News Analysis Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#dashboard" class="brand" aria-label="TruthLens AI Home">
+        <span class="brand-mark" aria-hidden="true">TL</span>
+        <span class="brand-text">
+          <strong>TruthLens AI</strong>
+          <span>Writing-Pattern &amp; Claim Analysis</span>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        id="nav-toggle"
+        class="nav-toggle"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label="Toggle navigation menu"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="primary-nav" class="nav-links" aria-label="Primary Navigation">
+        <a href="#dashboard" class="nav-link active" data-nav="dashboard">Dashboard</a>
+        <a href="#analyze" class="nav-link" data-nav="analyze">Analyze Article</a>
+        <a href="#about" class="nav-link" data-nav="about">About Project</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- SECTION A / DASHBOARD OVERVIEW -->
+    <section id="dashboard" class="hero-section">
+      <div class="hero-header">
+        <div>
+          <p class="eyebrow">ISOT ML Classifier + Groq Claim Analysis</p>
+          <h1>Analyze News Articles with Transparent AI Boundaries</h1>
+          <p class="hero-subtitle">
+            TruthLens AI separates statistical writing-pattern classification, language-model claim breakdown,
+            and external evidence retrieval status so outputs are never merged into a misleading single score.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a href="#analyze" class="btn btn-primary">Analyze an Article</a>
+          <button type="button" id="refresh-health-btn" class="btn btn-secondary">Refresh Status</button>
+        </div>
+      </div>
+
+      <div class="status-grid" aria-live="polite">
+        <article class="status-card">
+          <div class="status-card-header">
+            <span class="status-label">Backend API</span>
+            <span id="health-api-badge" class="badge badge-neutral">Checking...</span>
+          </div>
+          <p id="health-api-detail" class="status-detail">Connecting to Flask backend /health endpoint.</p>
+        </article>
+
+        <article class="status-card">
+          <div class="status-card-header">
+            <span class="status-label">ML Classifier</span>
+            <span id="health-ml-badge" class="badge badge-neutral">Checking...</span>
+          </div>
+          <p id="health-ml-detail" class="status-detail">Waiting for model metadata.</p>
+        </article>
+
+        <article class="status-card">
+          <div class="status-card-header">
+            <span class="status-label">Groq AI Service</span>
+            <span id="health-groq-badge" class="badge badge-neutral">Checking...</span>
+          </div>
+          <p id="health-groq-detail" class="status-detail">Checking server-side configuration.</p>
+        </article>
+
+        <article class="status-card">
+          <div class="status-card-header">
+            <span class="status-label">Evidence Retrieval</span>
+            <span id="health-evidence-badge" class="badge badge-warning">Not Configured</span>
+          </div>
+          <p id="health-evidence-detail" class="status-detail">External fact-check retrieval is not configured yet.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION B / ANALYZE ARTICLE -->
+    <section id="analyze" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Analyze Article</h2>
+          <p class="panel-subtitle">
+            Paste an article headline (optional) and full body text (minimum 50 cleaned characters).
+          </p>
+        </div>
+      </div>
+
+      <form id="analyze-form" novalidate>
+        <div class="form-group">
+          <label for="article-title">
+            Article Headline <span class="label-optional">(Optional)</span>
+          </label>
+          <input
+            type="text"
+            id="article-title"
+            name="title"
+            maxlength="400"
+            placeholder="e.g., Senate committee advances regional infrastructure bill"
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="article-body">
+              Article Body <span class="label-required">(Required)</span>
+            </label>
+            <span id="body-char-count" class="char-counter">0 characters (minimum 50 cleaned characters)</span>
+          </div>
+          <textarea
+            id="article-body"
+            name="body"
+            rows="9"
+            placeholder="Paste the full article body text here. Headline-only submissions are rejected because reliable analysis requires full body context."
+          ></textarea>
+        </div>
+
+        <div id="form-error" class="alert alert-error hidden" role="alert"></div>
+        <div id="form-warning" class="alert alert-warning hidden" role="status"></div>
+
+        <div class="form-actions">
+          <button type="submit" id="analyze-btn" class="btn btn-primary">
+            <span id="analyze-btn-label">Analyze Article</span>
+          </button>
+          <button type="button" id="clear-btn" class="btn btn-secondary">Clear / Reset</button>
+          <div id="loading-indicator" class="loading-indicator hidden" role="status" aria-live="polite">
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Running ML classification and Groq AI claim analysis...</span>
+          </div>
+        </div>
+      </form>
+
+      <!-- SECTION C / SEPARATED RESULTS -->
+      <div id="results-section" class="results-section hidden" aria-live="polite">
+        <div class="results-header">
+          <div>
+            <h3>Analysis Results</h3>
+            <p id="results-meta" class="results-meta"></p>
+          </div>
+        </div>
+
+        <div id="response-warnings" class="alert alert-warning hidden" role="status"></div>
+
+        <div class="results-grid">
+          <!-- 1. Machine Learning Analysis -->
+          <article class="result-card" id="ml-result-card">
+            <div class="result-card-header">
+              <div>
+                <p class="result-kicker">Output 1 of 3</p>
+                <h4>Machine Learning Analysis</h4>
+              </div>
+              <span id="ml-prediction-badge" class="badge badge-neutral">—</span>
+            </div>
+
+            <div class="result-body">
+              <div id="ml-model-meta" class="meta-line"></div>
+              <div id="ml-probabilities-block" class="probabilities-block hidden"></div>
+              <div id="ml-no-prob-note" class="info-note hidden"></div>
+              <div class="callout callout-indigo">
+                <strong>What this means:</strong>
+                <p id="ml-interpretation"></p>
+              </div>
+              <p id="ml-disclaimer" class="muted-note"></p>
+            </div>
+          </article>
+
+          <!-- 2. Groq AI Claim Analysis -->
+          <article class="result-card" id="groq-result-card">
+            <div class="result-card-header">
+              <div>
+                <p class="result-kicker">Output 2 of 3</p>
+                <h4>Groq AI Claim Analysis</h4>
+              </div>
+              <span id="groq-status-badge" class="badge badge-neutral">—</span>
+            </div>
+
+            <div id="groq-result-body" class="result-body"></div>
+          </article>
+
+          <!-- 3. Evidence Retrieval -->
+          <article class="result-card result-card-full" id="evidence-result-card">
+            <div class="result-card-header">
+              <div>
+                <p class="result-kicker">Output 3 of 3</p>
+                <h4>Evidence Retrieval</h4>
+              </div>
+              <span id="evidence-status-badge" class="badge badge-warning">Not Configured</span>
+            </div>
+
+            <div id="evidence-result-body" class="result-body"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION D / ABOUT PROJECT -->
+    <section id="about" class="panel about-panel">
+      <div class="panel-header">
+        <div>
+          <h2>About TruthLens AI</h2>
+          <p class="panel-subtitle">
+            Architecture, verified ISOT evaluation metrics, generalization checks, and known limitations.
+          </p>
+        </div>
+      </div>
+
+      <div class="about-grid">
+        <article class="about-card">
+          <h3>System Architecture</h3>
+          <ul class="clean-list">
+            <li><strong>Backend API:</strong> Python &amp; Flask REST API (<code>/health</code> and <code>/api/analyze</code>) with startup-loaded artefacts and strict input validation.</li>
+            <li><strong>Text Representation:</strong> TF-IDF vectorization (<code>max_features=30,000</code>, <code>min_df=3</code>, sublinear TF, English stop-word removal, lowercased text) using exact training-time cleaning.</li>
+            <li><strong>Selected ML Classifier:</strong> Logistic Regression (<code>C=25.0</code>) selected via 5-fold group-aware cross-validation and deployment-gate checks.</li>
+            <li><strong>Training Corpus:</strong> ISOT Fake News Dataset (<code>True.csv</code>: 21,417 rows; <code>Fake.csv</code>: 23,481 rows; 38,214 prepared rows after deduplication and &lt;50-char filtering; 30,571 train / 7,643 held-out test).</li>
+            <li><strong>Claim Analysis:</strong> Groq AI (<code>openai/gpt-oss-120b</code>) extracts checkable claims, separates facts from opinions, and highlights unsupported phrasing.</li>
+            <li><strong>Evidence Retrieval:</strong> Currently not configured; never fabricated.</li>
+            <li><strong>Chrome Extension:</strong> Planned next phase to send selected webpage articles to this same Flask backend.</li>
+          </ul>
+        </article>
+
+        <article class="about-card">
+          <h3>Genuine Evaluation &amp; Generalization Metrics</h3>
+          <p class="muted-note">
+            Held-out ISOT test metrics (<code>n = 7,643</code>) are reported separately from distribution-shift generalization checks.
+          </p>
+          <div class="table-wrap">
+            <table class="metrics-table">
+              <thead>
+                <tr>
+                  <th>Model (Held-Out ISOT Test)</th>
+                  <th>5-Fold CV Macro-F1</th>
+                  <th>Test Accuracy</th>
+                  <th>Test Macro-F1</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-highlight">
+                  <td><strong>Logistic Regression (C=25.0, Selected)</strong></td>
+                  <td>0.9859</td>
+                  <td>98.78%</td>
+                  <td>0.9877</td>
+                </tr>
+                <tr>
+                  <td>Linear SVM (C=2.0)</td>
+                  <td>0.9867</td>
+                  <td>98.91%</td>
+                  <td>0.9890</td>
+                </tr>
+                <tr>
+                  <td>Random Forest (100 trees)</td>
+                  <td>0.9648</td>
+                  <td>96.61%</td>
+                  <td>0.9657</td>
+                </tr>
+                <tr>
+                  <td>Multinomial Naive Bayes (alpha=0.05)</td>
+                  <td>0.9363</td>
+                  <td>93.69%</td>
+                  <td>0.9364</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="generalization-box">
+            <strong>Generalization Under Split Shifts (Logistic Regression, C=25.0):</strong>
+            <ul class="clean-list compact">
+              <li><strong>Time-aware split</strong> (cutoff 2017-10-18, <code>n=7,706</code>): 99.26% accuracy, 0.9822 macro-F1.</li>
+              <li><strong>Held-out Fake sections:</strong> Macro-F1 0.9479 (<code>politics</code>) to 0.9807 (<code>left-news</code>).</li>
+              <li><strong>Held-out <code>Real / worldnews</code>:</strong> 93.45% accuracy, 0.9207 macro-F1 (91.66% Real recall).</li>
+              <li><strong>Held-out <code>Real / politicsNews</code>:</strong> Drops to 48.91% accuracy, 0.4889 macro-F1 (33.33% Real recall) when trained without that section.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <article class="about-card limitations-card">
+        <h3>Important Limitations</h3>
+        <ul class="clean-list">
+          <li><strong>Dataset writing patterns, not factual proof:</strong> The ML classifier recognizes linguistic and topical patterns separating ISOT Real (Reuters) from ISOT Fake sources.</li>
+          <li><strong>Out-of-distribution sensitivity:</strong> Performance can drop sharply on unfamiliar publishers, writing styles, or topics outside ISOT (as shown by the <code>Real / politicsNews</code> section-shift test).</li>
+          <li><strong>Not a replacement for fact-checking:</strong> A 98.78% ISOT test score must not be interpreted as 98% certainty that an arbitrary real-world article is true or fake.</li>
+          <li><strong>LLM uncertainty:</strong> Groq AI claim analysis can be incomplete or mistaken and is not an independent verification authority.</li>
+          <li><strong>Evidence retrieval unavailable:</strong> Independent external verification remains unavailable until a real retrieval pipeline is configured.</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>TruthLens AI &mdash; Academic &amp; Portfolio Demonstration</span>
+      <span>ML Pattern Classification &bull; Groq Claim Analysis &bull; Transparent Boundaries</span>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

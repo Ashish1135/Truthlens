@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TruthLens AI</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="ext-header">
+    <div class="ext-brand">
+      <span class="brand-mark" aria-hidden="true">TL</span>
+      <div class="brand-copy">
+        <strong>TruthLens AI</strong>
+        <span>Article Pattern &amp; Claim Check</span>
+      </div>
+    </div>
+    <span id="backend-status-badge" class="badge badge-neutral">Checking...</span>
+  </header>
+
+  <main class="ext-main">
+    <div id="global-error" class="alert alert-error hidden" role="alert"></div>
+
+    <!-- Step 1: Scanning / Source Selection -->
+    <section id="source-section" class="card hidden">
+      <div class="section-top">
+        <h2>Article Source</h2>
+        <button type="button" id="rescan-btn" class="btn-link">Rescan Page</button>
+      </div>
+
+      <div id="source-mode-tabs" class="mode-tabs hidden">
+        <button type="button" id="mode-selection-btn" class="mode-tab">Selected Text</button>
+        <button type="button" id="mode-article-btn" class="mode-tab">Detected Articles</button>
+      </div>
+
+      <div id="candidate-picker" class="candidate-picker hidden">
+        <p id="candidate-picker-help" class="helper-text">
+          Multiple article candidates detected. Choose one to preview:
+        </p>
+        <div id="candidate-list" class="candidate-list"></div>
+      </div>
+    </section>
+
+    <!-- Empty / No Article State -->
+    <section id="no-article-state" class="card hidden">
+      <h2>No News Article Detected</h2>
+      <p id="no-article-message" class="helper-text">
+        This page does not appear to contain a news article or article listing.
+      </p>
+      <p class="helper-text">
+        To analyze text manually, highlight the article paragraphs on the webpage and reopen TruthLens AI.
+      </p>
+      <div class="actions-row">
+        <button type="button" id="retry-scan-btn" class="btn btn-secondary">Rescan Page</button>
+      </div>
+    </section>
+
+    <!-- Step 2: Article Preview -->
+    <section id="preview-section" class="card hidden">
+      <div class="section-top">
+        <h2>Article Preview</h2>
+        <span id="preview-source-badge" class="badge badge-indigo">Article</span>
+      </div>
+
+      <div class="field-group">
+        <label for="preview-headline">Headline <span class="muted">(optional)</span></label>
+        <input type="text" id="preview-headline" maxlength="400" placeholder="No headline detected (optional)">
+      </div>
+
+      <div id="preview-url-group" class="field-group hidden">
+        <span class="label-text">Article URL</span>
+        <div id="preview-url-box" class="preview-url-box"></div>
+      </div>
+
+      <div class="field-group">
+        <div class="label-row">
+          <span>Extracted / Selected Text</span>
+          <span id="preview-char-count" class="char-count">0 chars</span>
+        </div>
+        <div id="preview-body-box" class="preview-body-box"></div>
+      </div>
+
+      <div id="listing-actions-row" class="actions-row hidden">
+        <button type="button" id="fetch-article-btn" class="btn btn-secondary">Load Full Article</button>
+        <button type="button" id="open-article-btn" class="btn btn-secondary">Open Article</button>
+      </div>
+
+      <div id="preview-info" class="info-note hidden" role="status"></div>
+      <div id="preview-validation" class="alert alert-warning hidden" role="alert"></div>
+
+      <div class="actions-row">
+        <button type="button" id="analyze-btn" class="btn btn-primary">
+          <span id="analyze-btn-text">Analyze Article</span>
+        </button>
+        <button type="button" id="preview-rescan-btn" class="btn btn-secondary">Rescan</button>
+      </div>
+
+      <div id="loading-box" class="loading-box hidden" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="loading-text">Running ML classification and Groq AI analysis...</span>
+      </div>
+    </section>
+
+    <!-- Step 3: Results -->
+    <section id="results-section" class="results-wrap hidden" aria-live="polite">
+      <div class="results-top">
+        <div>
+          <h2>Analysis Results</h2>
+          <p id="results-meta" class="muted-small"></p>
+        </div>
+        <button type="button" id="reset-btn" class="btn btn-secondary btn-sm">Back / Reset</button>
+      </div>
+
+      <div id="results-warnings" class="alert alert-warning hidden" role="status"></div>
+
+      <!-- Output 1: ML Analysis -->
+      <article class="card result-card">
+        <div class="section-top">
+          <div>
+            <p class="kicker">Output 1 of 3</p>
+            <h3>Machine Learning Analysis</h3>
+          </div>
+          <span id="ml-badge" class="badge badge-neutral">—</span>
+        </div>
+        <p id="ml-model-meta" class="muted-small"></p>
+        <div id="ml-probs" class="probs-box hidden"></div>
+        <div id="ml-no-prob" class="info-note hidden"></div>
+        <div class="callout-indigo">
+          <strong>What this means:</strong>
+          <p id="ml-interpretation"></p>
+        </div>
+        <p id="ml-disclaimer" class="muted-small"></p>
+      </article>
+
+      <!-- Output 2: Groq AI Claim Analysis -->
+      <article class="card result-card">
+        <div class="section-top">
+          <div>
+            <p class="kicker">Output 2 of 3</p>
+            <h3>Groq AI Claim Analysis</h3>
+          </div>
+          <span id="groq-badge" class="badge badge-neutral">—</span>
+        </div>
+        <div id="groq-body" class="result-body"></div>
+      </article>
+
+      <!-- Output 3: Evidence Retrieval -->
+      <article class="card result-card">
+        <div class="section-top">
+          <div>
+            <p class="kicker">Output 3 of 3</p>
+            <h3>Evidence Retrieval</h3>
+          </div>
+          <span id="evidence-badge" class="badge badge-warning">Not Configured</span>
+        </div>
+        <div id="evidence-body" class="result-body"></div>
+      </article>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

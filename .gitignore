@@ -1,0 +1,25 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments & caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Large ISOT datasets, training backups, and smoke outputs
+data/
+training_backup_before_phase3/
+models_smoke/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+audit_output.txt
+investigation_output.txt

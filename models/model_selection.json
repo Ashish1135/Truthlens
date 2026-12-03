@@ -1,0 +1,38 @@
+{
+  "selected_model": "Logistic Regression",
+  "best_params": {
+    "C": 25.0
+  },
+  "frozen_before_test_evaluation": true,
+  "frozen_at_utc": "2026-12-02T13:44:48.615+00:00",
+  "rule": [
+    "1. Compare models by mean 5-fold CV macro-F1 (training set only).",
+    "2. Deployment gates: peak load memory <= 200 MB and <= 500 ms per article.",
+    "3. Among models passing the gates, keep those within 0.005 macro-F1 of the best.",
+    "4. Among those, prefer a model that outputs class probabilities (the app shows a prediction score), then the lowest CV log-loss, then the smallest memory."
+  ],
+  "gate_fallback_used": false,
+  "chosen": "Logistic Regression",
+  "per_model": {
+    "Logistic Regression": {
+      "cv_macro_f1": 0.9858611829458358,
+      "passes_gates": true,
+      "outcome": "SELECTED"
+    },
+    "Multinomial Naive Bayes": {
+      "cv_macro_f1": 0.936348779715409,
+      "passes_gates": true,
+      "outcome": "not selected: CV macro-F1 0.9363 is more than 0.005 below the best eligible (0.9867)"
+    },
+    "Linear SVM": {
+      "cv_macro_f1": 0.9867214451352362,
+      "passes_gates": true,
+      "outcome": "within tolerance of the best but ranked #2 on probability support / log-loss / memory"
+    },
+    "Random Forest": {
+      "cv_macro_f1": 0.9647570032088092,
+      "passes_gates": true,
+      "outcome": "not selected: CV macro-F1 0.9648 is more than 0.005 below the best eligible (0.9867)"
+    }
+  }
+}

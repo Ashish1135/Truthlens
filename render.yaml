@@ -13,6 +13,10 @@ services:
         sync: false
       - key: GROQ_MODEL
         value: openai/gpt-oss-120b
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: GOOGLE_FACT_CHECK_API_KEY
+        sync: false
       - key: ALLOWED_ORIGINS
         sync: false
       - key: FLASK_DEBUG

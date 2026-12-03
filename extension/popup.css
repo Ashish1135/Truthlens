@@ -573,3 +573,26 @@ input[type="text"]:focus {
   font-size: 11.5px;
   color: var(--text-secondary);
 }
+
+.ext-link,
+.ext-link-title {
+  display: inline-block;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.ext-link {
+  margin-top: 4px;
+  font-size: 11.5px;
+}
+
+.ext-link-title {
+  font-size: 12px;
+}
+
+.ext-link:hover,
+.ext-link-title:hover {
+  text-decoration: underline;
+}

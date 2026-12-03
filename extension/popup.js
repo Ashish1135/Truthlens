@@ -684,6 +684,10 @@
     }
   }
 
+  function isSafeExternalUrl(url) {
+    return typeof url === "string" && (url.startsWith("https://") || url.startsWith("http://"));
+  }
+
   function renderEvidenceCard(ev) {
     clearElement(evidenceBody);
     if (!ev || ev.status === "not_configured") {
@@ -703,11 +707,168 @@
       return;
     }
 
-    setBadge(evidenceBadge, String(ev.status || "Ready"), "real");
-    const msg = document.createElement("p");
-    msg.style.margin = "0";
-    msg.textContent = ev.message || "";
-    evidenceBody.appendChild(msg);
+    if (ev.status === "unavailable") {
+      setBadge(evidenceBadge, "Unavailable", "warning");
+      const box = document.createElement("div");
+      box.className = "alert alert-warning";
+      box.style.marginTop = "0";
+      const strong = document.createElement("strong");
+      strong.textContent = "External evidence retrieval failed.";
+      const p = document.createElement("p");
+      p.style.margin = "3px 0 0";
+      p.textContent = ev.message || "Upstream provider failed or timed out.";
+      box.appendChild(strong);
+      box.appendChild(p);
+      evidenceBody.appendChild(box);
+      return;
+    }
+
+    if (ev.status === "no_results") {
+      setBadge(evidenceBadge, "No Matches", "neutral");
+    } else {
+      setBadge(evidenceBadge, "Completed", "real");
+    }
+
+    const metaParts = [];
+    if (ev.query_used) metaParts.push(`Query: "${ev.query_used}"`);
+    if (Array.isArray(ev.providers_used) && ev.providers_used.length > 0) {
+      metaParts.push(`Providers: ${ev.providers_used.join(", ")}`);
+    }
+    if (metaParts.length > 0) {
+      const meta = document.createElement("p");
+      meta.className = "muted-small";
+      meta.textContent = metaParts.join(" • ");
+      evidenceBody.appendChild(meta);
+    }
+
+    if (ev.status === "no_results") {
+      const box = document.createElement("div");
+      box.className = "info-note";
+      box.textContent = ev.message || "No matching fact-check reviews or related news articles found.";
+      evidenceBody.appendChild(box);
+      if (ev.note) {
+        const lim = document.createElement("p");
+        lim.className = "muted-small";
+        lim.textContent = ev.note;
+        evidenceBody.appendChild(lim);
+      }
+      return;
+    }
+
+    const factChecks = Array.isArray(ev.fact_checks) ? ev.fact_checks : [];
+    const fcHeading = document.createElement("p");
+    fcHeading.className = "sub-heading";
+    fcHeading.textContent = `Fact-Check Reviews (${factChecks.length})`;
+    evidenceBody.appendChild(fcHeading);
+
+    if (factChecks.length === 0) {
+      const none = document.createElement("p");
+      none.className = "muted-small";
+      none.textContent = "No matching ClaimReview fact checks found.";
+      evidenceBody.appendChild(none);
+    } else {
+      const fcList = document.createElement("ul");
+      fcList.className = "claim-list";
+      factChecks.forEach((fc) => {
+        const li = document.createElement("li");
+        li.className = "claim-item";
+
+        const top = document.createElement("div");
+        top.className = "claim-top";
+        const txt = document.createElement("span");
+        txt.className = "claim-text";
+        txt.textContent = fc.claim_text || "Fact check";
+        const rating = document.createElement("span");
+        rating.className = "badge badge-indigo";
+        rating.textContent = fc.rating || "Reviewed";
+        top.appendChild(txt);
+        top.appendChild(rating);
+        li.appendChild(top);
+
+        const parts = [];
+        if (fc.publisher) parts.push(fc.publisher);
+        if (fc.claimant) parts.push(`Claimant: ${fc.claimant}`);
+        if (fc.review_date) parts.push(fc.review_date);
+        if (parts.length > 0) {
+          const p = document.createElement("p");
+          p.className = "claim-exp";
+          p.textContent = parts.join(" • ");
+          li.appendChild(p);
+        }
+
+        if (isSafeExternalUrl(fc.url)) {
+          const a = document.createElement("a");
+          a.href = fc.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.className = "ext-link";
+          a.textContent = "Open fact check";
+          li.appendChild(a);
+        }
+
+        fcList.appendChild(li);
+      });
+      evidenceBody.appendChild(fcList);
+    }
+
+    const related = Array.isArray(ev.related_sources) ? ev.related_sources : [];
+    const relHeading = document.createElement("p");
+    relHeading.className = "sub-heading";
+    relHeading.textContent = `Related News Sources (${related.length})`;
+    evidenceBody.appendChild(relHeading);
+
+    if (related.length === 0) {
+      const none = document.createElement("p");
+      none.className = "muted-small";
+      none.textContent = "No related news articles returned.";
+      evidenceBody.appendChild(none);
+    } else {
+      const relList = document.createElement("ul");
+      relList.className = "claim-list";
+      related.forEach((src) => {
+        const li = document.createElement("li");
+        li.className = "claim-item";
+        if (isSafeExternalUrl(src.url)) {
+          const a = document.createElement("a");
+          a.href = src.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.className = "ext-link-title";
+          a.textContent = src.title || src.url;
+          li.appendChild(a);
+        } else {
+          const st = document.createElement("div");
+          st.className = "claim-text";
+          st.textContent = src.title || "";
+          li.appendChild(st);
+        }
+
+        const srcParts = [];
+        if (src.domain) srcParts.push(src.domain);
+        if (src.published_date) srcParts.push(src.published_date);
+        if (srcParts.length > 0) {
+          const meta = document.createElement("p");
+          meta.className = "muted-small";
+          meta.textContent = srcParts.join(" • ");
+          li.appendChild(meta);
+        }
+        if (src.snippet) {
+          const exp = document.createElement("p");
+          exp.className = "claim-exp";
+          exp.textContent = src.snippet;
+          li.appendChild(exp);
+        }
+        relList.appendChild(li);
+      });
+      evidenceBody.appendChild(relList);
+    }
+
+    if (ev.note) {
+      const lim = document.createElement("p");
+      lim.className = "muted-small";
+      lim.textContent = ev.note;
+      evidenceBody.appendChild(lim);
+    }
   }
 
   async function handleAnalyze() {

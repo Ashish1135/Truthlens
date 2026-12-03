@@ -38,6 +38,9 @@
     ".promo",
     ".newsletter",
     ".related-articles",
+    ".related-topics",
+    "[class*='related-topic']",
+    "[class*='related-stories']",
     ".share-buttons",
     ".social-share",
     ".most-popular",
@@ -62,6 +65,9 @@
     ".comments",
     "#comments",
     ".related-articles",
+    ".related-topics",
+    "[class*='related-topic']",
+    "[class*='related-stories']",
     ".most-popular",
     "[class*='most-popular']",
     "[class*='taboola']",
@@ -74,8 +80,30 @@
   const MIN_LISTING_HEADLINE_CHARS = 20;
   const MIN_LISTING_HEADLINE_WORDS = 4;
 
+  const IGNORED_HEADINGS = new Set([
+    "related topics",
+    "related stories",
+    "related articles",
+    "related news",
+    "more from the hindu",
+    "most popular",
+    "trending now",
+    "latest news",
+    "read more",
+    "also read",
+    "comments",
+    "advertisement",
+    "sponsored",
+  ]);
+
   function cleanSpace(text) {
     return String(text || "").replace(/\s+/g, " ").trim();
+  }
+
+  function isIgnoredHeading(text) {
+    const normalized = cleanSpace(text).toLowerCase().replace(/[:|]+$/g, "").trim();
+    if (!normalized) return true;
+    return IGNORED_HEADINGS.has(normalized);
   }
 
   function getMetaContent(doc, selector) {
@@ -83,15 +111,57 @@
     return el ? cleanSpace(el.getAttribute("content") || "") : "";
   }
 
-  function getBestPageHeadline(doc) {
-    const h1 = doc.querySelector("article h1, main h1, h1");
-    if (h1 && !h1.closest(NON_HEADLINE_CONTAINER_SELECTOR)) {
-      const text = cleanSpace(h1.innerText || h1.textContent);
-      if (text) return text;
+  function extractHeadlineFromJsonLdNode(node) {
+    if (!node || typeof node !== "object") return "";
+    if (Array.isArray(node)) {
+      for (const item of node) {
+        const found = extractHeadlineFromJsonLdNode(item);
+        if (found) return found;
+      }
+      return "";
     }
+    if (typeof node.headline === "string") {
+      const candidate = cleanSpace(node.headline);
+      if (candidate && !isIgnoredHeading(candidate)) return candidate;
+    }
+    if (Array.isArray(node["@graph"])) {
+      const found = extractHeadlineFromJsonLdNode(node["@graph"]);
+      if (found) return found;
+    }
+    return "";
+  }
+
+  function getJsonLdHeadline(doc) {
+    const scripts = doc.querySelectorAll("script[type='application/ld+json']");
+    for (const script of scripts) {
+      const raw = script.textContent || "";
+      if (!raw.trim()) continue;
+      try {
+        const parsed = JSON.parse(raw);
+        const found = extractHeadlineFromJsonLdNode(parsed);
+        if (found) return found;
+      } catch (_) {
+        // Ignore malformed JSON-LD blocks
+      }
+    }
+    return "";
+  }
+
+  function getBestPageHeadline(doc) {
+    const h1Nodes = doc.querySelectorAll("article h1, main h1, .art h1, h1");
+    for (const h1 of h1Nodes) {
+      if (h1.closest(NON_HEADLINE_CONTAINER_SELECTOR)) continue;
+      const text = cleanSpace(h1.innerText || h1.textContent);
+      if (text && !isIgnoredHeading(text)) return text;
+    }
+    const jsonLdHeadline = getJsonLdHeadline(doc);
+    if (jsonLdHeadline) return jsonLdHeadline;
     const ogTitle = getMetaContent(doc, "meta[property='og:title']");
-    if (ogTitle) return ogTitle;
-    return cleanSpace(doc.title || "");
+    if (ogTitle && !isIgnoredHeading(ogTitle)) return ogTitle;
+    const twitterTitle = getMetaContent(doc, "meta[name='twitter:title']");
+    if (twitterTitle && !isIgnoredHeading(twitterTitle)) return twitterTitle;
+    const title = cleanSpace(doc.title || "");
+    return isIgnoredHeading(title) ? "" : title;
   }
 
   function isExcludedNode(node) {
@@ -181,10 +251,19 @@
   }
 
   function extractCandidateHeadline(container, fallbackHeadline) {
-    const heading = container.querySelector("h1, h2, h3");
-    if (heading && !heading.closest(NON_HEADLINE_CONTAINER_SELECTOR)) {
+    const h1 = container.querySelector("h1");
+    if (h1 && !h1.closest(NON_HEADLINE_CONTAINER_SELECTOR)) {
+      const h1Text = cleanSpace(h1.innerText || h1.textContent);
+      if (h1Text.length >= 6 && !isIgnoredHeading(h1Text)) return h1Text;
+    }
+    if (fallbackHeadline && !isIgnoredHeading(fallbackHeadline)) {
+      return fallbackHeadline;
+    }
+    const headings = container.querySelectorAll("h2, h3");
+    for (const heading of headings) {
+      if (heading.closest(NON_HEADLINE_CONTAINER_SELECTOR)) continue;
       const hText = cleanSpace(heading.innerText || heading.textContent);
-      if (hText.length >= 6) return hText;
+      if (hText.length >= 6 && !isIgnoredHeading(hText)) return hText;
     }
     return fallbackHeadline;
   }

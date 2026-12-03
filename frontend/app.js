@@ -149,7 +149,13 @@
       }
 
       const ev = data.evidence_retrieval || {};
-      if (ev.status === "not_configured") {
+      if (ev.configured || ev.status === "configured") {
+        setBadge(healthEvidenceBadge, "Configured", "real");
+        const providersText = Array.isArray(ev.providers) && ev.providers.length
+          ? `Active providers: ${ev.providers.join(", ")}.`
+          : "External evidence retrieval configured.";
+        healthEvidenceDetail.textContent = providersText;
+      } else if (ev.status === "not_configured") {
         setBadge(healthEvidenceBadge, "Not Configured", "warning");
         healthEvidenceDetail.textContent = "Evidence retrieval is not configured yet.";
       } else {
@@ -408,6 +414,10 @@
     groqBody.appendChild(lim);
   }
 
+  function isSafeExternalUrl(url) {
+    return typeof url === "string" && (url.startsWith("https://") || url.startsWith("http://"));
+  }
+
   function renderEvidence(ev) {
     clearElement(evidenceBody);
 
@@ -428,21 +438,185 @@
       return;
     }
 
-    setBadge(evidenceBadge, String(ev.status || "Ready"), "real");
-    const msg = document.createElement("p");
-    msg.style.margin = "0";
-    msg.textContent = ev.message || "";
-    evidenceBody.appendChild(msg);
+    if (ev.status === "unavailable") {
+      setBadge(evidenceBadge, "Unavailable", "warning");
+      const box = document.createElement("div");
+      box.className = "alert alert-warning";
+      box.style.marginTop = "0";
+      const strong = document.createElement("strong");
+      strong.textContent = "External evidence retrieval is temporarily unavailable.";
+      const detail = document.createElement("p");
+      detail.style.margin = "0.35rem 0 0";
+      detail.textContent = ev.message || "Upstream retrieval failed or timed out.";
+      box.appendChild(strong);
+      box.appendChild(detail);
+      evidenceBody.appendChild(box);
+      if (ev.note) {
+        const note = document.createElement("p");
+        note.className = "muted-note";
+        note.textContent = ev.note;
+        evidenceBody.appendChild(note);
+      }
+      return;
+    }
 
-    if (Array.isArray(ev.sources) && ev.sources.length > 0) {
-      const list = document.createElement("ul");
-      list.className = "clean-list";
-      ev.sources.forEach((src) => {
+    if (ev.status === "no_results") {
+      setBadge(evidenceBadge, "No Matches", "neutral");
+    } else {
+      setBadge(evidenceBadge, "Completed", "real");
+    }
+
+    const metaParts = [];
+    if (ev.query_used) {
+      metaParts.push(`Query: "${ev.query_used}"`);
+    }
+    if (Array.isArray(ev.providers_used) && ev.providers_used.length > 0) {
+      metaParts.push(`Providers: ${ev.providers_used.join(", ")}`);
+    }
+    if (metaParts.length > 0) {
+      const meta = document.createElement("div");
+      meta.className = "meta-line";
+      meta.textContent = metaParts.join(" • ");
+      evidenceBody.appendChild(meta);
+    }
+
+    if (ev.status === "no_results") {
+      const box = document.createElement("div");
+      box.className = "info-note";
+      box.textContent = ev.message || "No matching fact-check reviews or related news sources were found.";
+      evidenceBody.appendChild(box);
+      if (ev.note) {
+        const note = document.createElement("p");
+        note.className = "muted-note";
+        note.textContent = ev.note;
+        evidenceBody.appendChild(note);
+      }
+      return;
+    }
+
+    const factChecks = Array.isArray(ev.fact_checks) ? ev.fact_checks : [];
+    const fcSection = document.createElement("div");
+    const fcTitle = document.createElement("p");
+    fcTitle.className = "subblock-title";
+    fcTitle.textContent = `Fact-Check Reviews (${factChecks.length})`;
+    fcSection.appendChild(fcTitle);
+
+    if (factChecks.length === 0) {
+      const none = document.createElement("p");
+      none.className = "muted-note";
+      none.textContent = "No matching ClaimReview fact checks found.";
+      fcSection.appendChild(none);
+    } else {
+      const fcList = document.createElement("ul");
+      fcList.className = "claim-list";
+      factChecks.forEach((fc) => {
         const li = document.createElement("li");
-        li.textContent = typeof src === "string" ? src : JSON.stringify(src);
-        list.appendChild(li);
+        li.className = "claim-item";
+
+        const top = document.createElement("div");
+        top.className = "claim-item-top";
+
+        const claimTxt = document.createElement("span");
+        claimTxt.className = "claim-text";
+        claimTxt.textContent = fc.claim_text || "Fact-check review";
+
+        const ratingBadge = document.createElement("span");
+        ratingBadge.className = "badge badge-indigo";
+        ratingBadge.textContent = fc.rating || "Reviewed";
+
+        top.appendChild(claimTxt);
+        top.appendChild(ratingBadge);
+        li.appendChild(top);
+
+        const pubParts = [];
+        if (fc.publisher) pubParts.push(`Publisher: ${fc.publisher}`);
+        if (fc.claimant) pubParts.push(`Claimant: ${fc.claimant}`);
+        if (fc.review_date) pubParts.push(`Date: ${fc.review_date}`);
+        if (pubParts.length > 0) {
+          const meta = document.createElement("p");
+          meta.className = "claim-explanation";
+          meta.textContent = pubParts.join(" • ");
+          li.appendChild(meta);
+        }
+
+        if (isSafeExternalUrl(fc.url)) {
+          const link = document.createElement("a");
+          link.href = fc.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "evidence-link";
+          link.textContent = "Read fact check";
+          li.appendChild(link);
+        }
+
+        fcList.appendChild(li);
       });
-      evidenceBody.appendChild(list);
+      fcSection.appendChild(fcList);
+    }
+    evidenceBody.appendChild(fcSection);
+
+    const related = Array.isArray(ev.related_sources) ? ev.related_sources : [];
+    const relSection = document.createElement("div");
+    const relTitle = document.createElement("p");
+    relTitle.className = "subblock-title";
+    relTitle.textContent = `Related News Sources (${related.length})`;
+    relSection.appendChild(relTitle);
+
+    if (related.length === 0) {
+      const none = document.createElement("p");
+      none.className = "muted-note";
+      none.textContent = "No related news articles returned.";
+      relSection.appendChild(none);
+    } else {
+      const relList = document.createElement("ul");
+      relList.className = "claim-list";
+      related.forEach((src) => {
+        const li = document.createElement("li");
+        li.className = "claim-item";
+
+        if (isSafeExternalUrl(src.url)) {
+          const link = document.createElement("a");
+          link.href = src.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "evidence-link-title";
+          link.textContent = src.title || src.url;
+          li.appendChild(link);
+        } else {
+          const titleSpan = document.createElement("div");
+          titleSpan.className = "claim-text";
+          titleSpan.textContent = src.title || "";
+          li.appendChild(titleSpan);
+        }
+
+        const srcMetaParts = [];
+        if (src.domain) srcMetaParts.push(src.domain);
+        if (src.published_date) srcMetaParts.push(src.published_date);
+        if (srcMetaParts.length > 0) {
+          const meta = document.createElement("p");
+          meta.className = "claim-note";
+          meta.textContent = srcMetaParts.join(" • ");
+          li.appendChild(meta);
+        }
+
+        if (src.snippet) {
+          const snip = document.createElement("p");
+          snip.className = "claim-explanation";
+          snip.textContent = src.snippet;
+          li.appendChild(snip);
+        }
+
+        relList.appendChild(li);
+      });
+      relSection.appendChild(relList);
+    }
+    evidenceBody.appendChild(relSection);
+
+    if (ev.note) {
+      const note = document.createElement("p");
+      note.className = "muted-note";
+      note.textContent = ev.note;
+      evidenceBody.appendChild(note);
     }
   }
 

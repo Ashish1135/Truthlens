@@ -24,6 +24,7 @@ FRONTEND_ASSETS = {"styles.css", "app.js", "config.js"}
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from backend.evidence_service import EvidenceService  # noqa: E402
 from backend.groq_service import GroqService  # noqa: E402
 from backend.ml_service import MIN_BODY_CHARS, MLService  # noqa: E402
 
@@ -135,6 +136,7 @@ def _validate_article_payload(payload: Any, ml_service: MLService) -> tuple[dict
 def create_app(
     ml_service: MLService | None = None,
     groq_service: GroqService | None = None,
+    evidence_service: EvidenceService | None = None,
     allowed_origins: list[str] | None = None,
 ) -> Flask:
     load_dotenv(PROJECT_ROOT / ".env", override=False)
@@ -161,8 +163,10 @@ def create_app(
 
     ml = ml_service if ml_service is not None else MLService()
     groq = groq_service if groq_service is not None else GroqService()
+    evidence = evidence_service if evidence_service is not None else EvidenceService()
     app.extensions["ml_service"] = ml
     app.extensions["groq_service"] = groq
+    app.extensions["evidence_service"] = evidence
 
     @app.get("/")
     def index():
@@ -190,9 +194,7 @@ def create_app(
                         "provider": "groq",
                         "configured": groq.is_configured,
                     },
-                    "evidence_retrieval": {
-                        "status": "not_configured",
-                    },
+                    "evidence_retrieval": evidence.health_summary(),
                 }
             ),
             200 if ok else 503,
@@ -241,6 +243,11 @@ def create_app(
 
         ml_result = ml.predict(validated["title"], validated["body"])
         ai_result = groq.analyze_article(validated["title"], validated["body"])
+        evidence_result = evidence.retrieve(
+            validated["title"],
+            validated["body"],
+            groq_claims=ai_result.get("claims") if isinstance(ai_result, dict) else None,
+        )
 
         return (
             jsonify(
@@ -254,16 +261,7 @@ def create_app(
                     },
                     "ml_prediction": ml_result,
                     "ai_claim_analysis": ai_result,
-                    "evidence_retrieval": {
-                        "status": "not_configured",
-                        "message": "Evidence retrieval not configured.",
-                        "sources": [],
-                        "note": (
-                            "No external fact-checking database or web search retrieval is "
-                            "connected. Neither the ML writing-pattern prediction nor the "
-                            "Groq language-model response constitutes independent evidence."
-                        ),
-                    },
+                    "evidence_retrieval": evidence_result,
                 }
             ),
             200,

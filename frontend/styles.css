@@ -688,6 +688,29 @@ textarea:focus {
   font-size: 0.82rem;
 }
 
+.evidence-link,
+.evidence-link-title {
+  display: inline-block;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.evidence-link {
+  margin-top: 0.3rem;
+  font-size: 0.84rem;
+}
+
+.evidence-link-title {
+  font-size: 0.93rem;
+}
+
+.evidence-link:hover,
+.evidence-link-title:hover {
+  text-decoration: underline;
+}
+
 /* About Section */
 .about-grid {
   display: grid;

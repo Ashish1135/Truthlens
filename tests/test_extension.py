@@ -34,7 +34,16 @@ class TestPhase6Extension(unittest.TestCase):
         self.assertEqual(set(manifest.get("permissions", [])), {"activeTab", "scripting"})
 
         host_perms = manifest.get("host_permissions", [])
-        self.assertIn("http://127.0.0.1:5000/*", host_perms)
+        allowed_backends = {
+            "https://truthlens-6uct.onrender.com/*",
+            "http://127.0.0.1:5000/*",
+            "http://localhost:5000/*",
+        }
+        self.assertTrue(
+            any(origin in host_perms for origin in ("https://truthlens-6uct.onrender.com/*", "http://127.0.0.1:5000/*"))
+        )
+        for perm in host_perms:
+            self.assertIn(perm, allowed_backends)
         for forbidden in ("<all_urls>", "*://*/*", "http://*/*", "https://*/*"):
             self.assertNotIn(forbidden, host_perms)
 
@@ -51,9 +60,19 @@ class TestPhase6Extension(unittest.TestCase):
             self.assertNotIn("GROQ_API_KEY =", content)
             self.assertNotIn("innerHTML", content)
 
-    def test_config_js_has_single_local_api_url(self) -> None:
+    def test_config_js_has_valid_backend_api_url(self) -> None:
         cfg_text = (EXTENSION_DIR / "config.js").read_text(encoding="utf-8")
-        self.assertIn('API_BASE_URL: "http://127.0.0.1:5000"', cfg_text)
+        uncommented_lines = [
+            line.strip()
+            for line in cfg_text.splitlines()
+            if line.strip() and not line.strip().startswith("//")
+        ]
+        api_lines = [line for line in uncommented_lines if "API_BASE_URL:" in line]
+        self.assertEqual(len(api_lines), 1)
+        self.assertTrue(
+            'API_BASE_URL: "https://truthlens-6uct.onrender.com"' in api_lines[0]
+            or 'API_BASE_URL: "http://127.0.0.1:5000"' in api_lines[0]
+        )
 
     def test_backend_cors_for_chrome_extension_origin_without_wildcard(self) -> None:
         ext_origin = "chrome-extension://abcdefghijklmnopabcdefghijklmnop"
@@ -128,6 +147,18 @@ class TestPhase6Extension(unittest.TestCase):
         self.assertIn("chrome.tabs.create", popup_js)
         self.assertIn("listing_card", popup_js)
         self.assertIn("isPaywalled", popup_js)
+
+    def test_content_js_ignores_related_topics_and_prefers_article_headline(self) -> None:
+        content_js = (EXTENSION_DIR / "content.js").read_text(encoding="utf-8")
+        self.assertIn("IGNORED_HEADINGS", content_js)
+        self.assertIn('"related topics"', content_js)
+        self.assertIn('"related stories"', content_js)
+        self.assertIn(".related-topics", content_js)
+        self.assertIn("isIgnoredHeading", content_js)
+        self.assertIn("getJsonLdHeadline", content_js)
+        self.assertIn("meta[property='og:title']", content_js)
+        self.assertIn("meta[name='twitter:title']", content_js)
+        self.assertIn("doc.title", content_js)
 
 
 if __name__ == "__main__":
